@@ -10,16 +10,11 @@ const Art = require('./art');
 
 const PANEL_W = 1920;
 const MARGIN = 44;                      // room to move the picture left and up inside the layer
-// The layer ends where the picture's area does (y 644): moving down cuts the picture off, never draws lower.
+// The layer ends where the picture's area does, just over the range at the bottom: moving down cuts the picture off,
+// never draws over that text.
 const RECT = { x: Art.x - MARGIN, y: Art.y - MARGIN, w: PANEL_W - (Art.x - MARGIN), h: Art.h + MARGIN };
 
 const isPct = (v) => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 100;
-
-/** The charge in the car's message: 0..100, or null when it is missing or not valid. */
-function chargeOf(v) {
-    const raw = v && typeof v === 'object' ? v.displayChargingConditionHighVoltageStorage : v;
-    return isPct(raw) ? raw : null;
-}
 
 /** The highest picture the charge has reached (below 30 %: the "10" one). */
 function levelFor(pct) {
@@ -97,4 +92,4 @@ class Overlay {
     }
 }
 
-module.exports = { RECT, chargeOf, levelFor, compose, logo, Overlay };
+module.exports = { RECT, levelFor, compose, logo, Overlay };

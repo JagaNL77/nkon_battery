@@ -2,7 +2,7 @@
   "id": "nkon_battery",
   "title": "NKON Battery",
   "description": "Shows the high-voltage battery's charge as the NKON logo, over the battery gauge on the instrument cluster",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "vendor": "custom",
   "autostart": true,
   "loggingId": "OAA6",
@@ -10,8 +10,18 @@
   "mguHmi": ["ID7"],
   "signals": {
     "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
-      "_optional": "the battery's charge: without it nothing is drawn and BMW's gauge stays",
+      "_optional": "the battery's charge as a signal (the battery unit is asked instead)",
       "statusChargeOfBatteryHybrid": "rs"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": ["sendTasuRequest"],
+      "_broadcasts": ["sendTasuResponse"]
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car locked and left: nothing is read, so it can sleep",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
     }
   },
   "screens": [

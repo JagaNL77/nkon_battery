@@ -2,8 +2,7 @@
 /**
  * NKON Battery - the high-voltage battery's charge as the NKON logo, over the cluster's battery gauge.
  *
- * Reads one signal the car sends by itself (statusChargeOfBatteryHybrid); it asks no control unit anything and
- * writes nothing to the car. The cluster-render tool (MGU Store) draws the picture. Runs without its screen too
+ * Only reads the charge (charge.js) and writes nothing to the car. The cluster-render tool (MGU Store) draws the picture. Runs without its screen too
  * (app.json autostart). The screen shows the state; pressing the Battery % value steps through the levels as a test.
  */
 const mgu = require('./kit/mgu');
@@ -12,44 +11,36 @@ const { withAlpha } = require('./kit/canvas');
 const { makePicture } = require('./kit/record');
 const { ClusterRender } = require('./cluster_render_client');
 const Art = require('./art');
-const { chargeOf, levelFor, logo, Overlay } = require('./overlay');
+const { Charge } = require('./charge');
+const { levelFor, logo, Overlay } = require('./overlay');
 
-const IFACE = 'de.bmw.infotainment.drivingexcitement.Efficiencytainment2';
 const TEST_MS = 3000;                   // a test level goes back to the car's charge this long after the last press
 
 async function background({ settings, signals, log, onPanic }) {
     const overlay = new Overlay(new ClusterRender('nkon_battery'), log);
-    let pct = null, sub = null, test = null, testTimer = null, stopped = false;
+    let test = null, testTimer = null, stopped = false, pageAt = 0;
 
     const testing = () => test !== null;
-    const charge = () => (sub && sub.available ? pct : null);
-    const level = () => (testing() ? test : levelFor(charge()));
+    // the charge is read only for the cluster, or while the app's page shows
+    const active = () => !stopped && (settings.get('enabled') || Date.now() - pageAt < 2000);
+    const charge = new Charge({ signals, log, active, onChange: () => update() });
+    const level = () => (testing() ? test : levelFor(charge.value().pct));
     const look = () => ({ layout: settings.get('layout'), level: level(), dx: settings.get('dx'), dy: settings.get('dy') });
     const update = () => {
         const on = !stopped && settings.get('enabled') && level() !== null;
         overlay.show(on ? look() : null);
     };
 
-    const handler = (v) => {
-        const c = chargeOf(v);
-        if (c === null && pct !== null) log.warn('charge not valid: ' + JSON.stringify(v));
-        if (c !== null && pct === null) log.info('charge ' + c + ' %');
-        pct = c;
-        update();
-    };
-    Promise.resolve(signals.watch(IFACE, '1', { statusChargeOfBatteryHybrid: handler }, log))
-        .then((s) => { sub = s; if (s && s.error) log.warn('charge signal: ' + s.error); update(); })
-        .catch((e) => log.warn('charge signal: ' + e));
-
     if (onPanic) onPanic((on) => { stopped = on; update(); });
     settings.onChange(update);
-    // the signal's provider going away comes with no event
+    // a charge getting too old, or its source going away, comes with no event
     const timer = setInterval(update, 1000);
     if (timer.unref) timer.unref();
     overlay.cr.connect();
 
     return {
         overlay, charge, level, look, testing,
+        page() { pageAt = Date.now(); },
         nextTest() {
             const i = testing() ? Art.levels.indexOf(test) : -1;
             test = Art.levels[(i + 1) % Art.levels.length];
@@ -82,7 +73,8 @@ mgu.run({
         ctx.loop('MAIN', 10, () => {
             const t = ctx.theme(), cv = ctx.canvas(1600, 520).clear(t.bg);
             G.frame(cv, t, ['Battery'], 0, [b.testing() && { text: 'TEST' }]);
-            const lv = b.level(), pct = b.charge(), look = b.look();
+            const lv = b.level(), c = b.charge.value(), pct = c.pct, look = b.look();
+            b.page();
 
             // the design as chosen in Settings; dimmed and empty while there is no charge to show
             const box = G.panel(cv, t, BOX.x, BOX.y, BOX.w, BOX.h) || BOX;   // (taller where the screen has room)
@@ -97,6 +89,8 @@ mgu.run({
             const label = (yy, text) => cv.text(text, 580, yy, 24, t.dim);
             const row = (yy, name, value) => { label(yy, name); cv.text(value, 900, yy, 28, t.text, { font: 'bold' }); };
             row(130, 'Charge from the car', pct === null ? 'No data' : pct + ' %');
+            // where it comes from, or why there is none
+            cv.text(pct === null ? c.why : 'from the ' + c.from, 1040, 130, 20, t.dim);
             label(200, 'Battery %');
             cv.roundRect(884, 166, 130, 48, 8, withAlpha(t.text, 0.1));
             cv.text(lv === null ? '--' : lv + ' %', 949, 200, 28, b.testing() ? t.warn : t.text, { font: 'bold', align: 'center' });

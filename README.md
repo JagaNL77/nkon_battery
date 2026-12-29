@@ -14,7 +14,9 @@ In the MGU Store:
 2. Add this repository as a source, choose **Releases** and install **NKON Battery**.
 3. Open the app and turn on **Show on the cluster** in Settings (it is off at first).
 
-When the car sends no charge, the picture hides and BMW's own gauge shows.
+The charge comes from a signal if the car sends one, else from the battery unit with a read-only diagnostic request
+every 10 seconds. Nothing is written to the car, and nothing is read once it is locked. While there is no charge, the
+picture hides and BMW's own gauge shows.
 
 ## Build
 

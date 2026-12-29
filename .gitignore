@@ -1,0 +1,10 @@
+# Built packages contain BMW's SDK until tools/make_release.py has removed it
+*.tgz
+*.mgu
+dist/
+release/
+oap-sdk/
+x_call/
+node_modules/
+icons/fitted/
+__pycache__/

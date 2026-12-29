@@ -17,11 +17,11 @@ LEVELS = [10, 30, 60, 90, 100]
 SS = 8                                  # supersampling
 FILLED, EMPTY = (255, 255, 255), (62, 68, 76)
 
-# The area drawn, in cluster pixels (1920 x 720), and the black backing that hides BMW's gauge.
-# Its slanted left side follows the rev counter's rim. ESTIMATED from a photo: check it in the car.
-X0, Y0, X1, Y1 = 1704, 430, 1920, 644
-BACKING = [(1812, 434), (1916, 434), (1916, 644), (1712, 644), (1712, 594), (1728, 572), (1745, 545),
-           (1768, 517), (1790, 482)]
+# The area drawn, in cluster pixels (1920 x 720), and the black backing that hides BMW's gauge: measured from a
+# photo of a plug-in hybrid's cluster. The slanted side runs 4 px off the power dial's rim; the range starts at y 664.
+X0, Y0, X1, Y1 = 1684, 414, 1920, 660
+BACKING = [(1822, 418), (1918, 418), (1918, 658), (1692, 658), (1692, 622), (1708, 600), (1725, 580), (1739, 560),
+           (1753, 540), (1766, 520), (1779, 500), (1791, 480), (1801, 460), (1813, 434)]
 
 # glyph -> its columns in the source; the third one is the battery
 GLYPHS = {'N1': (0, 44), 'K': (54, 94), 'O': (100, 148), 'N2': (157, 202)}
@@ -29,9 +29,9 @@ BARS = [(111.5, y, 136.5, y + 6.5) for y in (16, 26, 36)]
 BAR_CENTRES = [(124, 19), (124, 29), (124, 39)]
 # layout -> scale, then each glyph's left edge and the source's top edge, in cluster pixels
 LAYOUTS = {
-    'stacked': (1.3, {'N1': (1777, 488), 'K': (1850, 488), 'O': (1775, 568), 'N2': (1849, 568)}),
-    'battery': (2.6, {'O': (1787, 498)}),
-    'line': (0.9, {g: (1729 + c[0] * 0.9, 589) for g, c in GLYPHS.items()}),
+    'stacked': (1.2, {'N1': (1788, 497), 'K': (1855, 497), 'O': (1786, 571), 'N2': (1854, 571)}),
+    'battery': (2.6, {'O': (1786, 504)}),
+    'line': (0.9, {g: (1729 + c[0] * 0.9, 598) for g, c in GLYPHS.items()}),
 }
 
 
@@ -95,7 +95,7 @@ def main():
             f.write('        },\n')
         f.write('    },\n};\n')
     # the app's tile icon: the battery at 90 %, 140 x 140
-    big = Image.open(os.path.join(HERE, 'fitted', 'battery-90.png')).crop((83, 66, 207, 212))
+    big = Image.open(os.path.join(HERE, 'fitted', 'battery-90.png')).crop((1786 - X0, 504 - Y0, 1910 - X0, 646 - Y0))
     icon = Image.new('RGBA', (140, 140), (0, 0, 0, 0))
     r = big.convert('RGBA'); r.putdata([(p[0], p[1], p[2], max(p[:3])) if max(p[:3]) < 255 else p for p in r.getdata()])
     r.thumbnail((112, 124), Image.LANCZOS)
