@@ -1,0 +1,34 @@
+{
+  "id": "nkon_battery",
+  "title": "NKON Battery",
+  "description": "Shows the high-voltage battery's charge as the NKON logo, over the battery gauge on the instrument cluster",
+  "version": "0.1.1",
+  "vendor": "custom",
+  "autostart": true,
+  "loggingId": "OAA6",
+  "iconGlyph": "battery",
+  "mguHmi": ["ID7"],
+  "signals": {
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
+      "_optional": "the battery's charge: without it nothing is drawn and BMW's gauge stays",
+      "statusChargeOfBatteryHybrid": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "NKON Battery",
+      "buttons": [["BTN_TEST", "Test"], ["BTN_SETTINGS", "Settings"]]
+    }
+  ],
+  "settings": [
+    {"key": "enabled", "label": "Show on the cluster", "type": "bool", "default": false},
+    {"key": "layout", "label": "Design", "type": "choice", "default": "stacked",
+      "options": [["stacked", "NK / ON"], ["battery", "Battery only"], ["line", "NKON on one line"]]},
+    {"key": "dx", "label": "Move left (-) or right (+)", "type": "number", "unit": "px", "default": 0,
+      "steps": [-40, -32, -24, -20, -16, -12, -8, -4, 0, 4, 8]},
+    {"key": "dy", "label": "Move up (-) or down (+)", "type": "number", "unit": "px", "default": 0,
+      "steps": [-40, -32, -24, -20, -16, -12, -8, -4, 0, 4]}
+  ]
+}
